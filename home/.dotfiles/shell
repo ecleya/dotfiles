@@ -1,0 +1,58 @@
+# Prompt / shell 개선 (starship, zoxide, fzf, 자동완성)
+# ~/.zshrc 가 ~/.dotfiles/* 를 순회 source 하므로 여기에 모아둔다.
+
+# ─── Starship prompt ───────────────────────────────────────────────────
+# 현재 디렉터리 + git 브랜치/상태 + 실행시간 표시.
+export STARSHIP_CONFIG="$HOME/.config/starship.toml"
+command -v starship >/dev/null && eval "$(starship init zsh)"
+
+# ─── 자동완성 ──────────────────────────────────────────────────────────
+# brew 로 설치한 completion 들을 fpath 에 등록 후 compinit.
+if type brew &>/dev/null; then
+  fpath=("$(brew --prefix)/share/zsh/site-functions" $fpath)
+fi
+autoload -Uz compinit && compinit -C
+
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'   # 대소문자 무시
+zstyle ':completion:*' menu select                        # 화살표로 후보 선택
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
+# ─── 디렉터리 이동 ─────────────────────────────────────────────────────
+setopt AUTO_CD            # 디렉터리 이름만 입력해도 cd
+setopt AUTO_PUSHD         # cd 이력을 스택에 쌓음
+setopt PUSHD_IGNORE_DUPS
+setopt INTERACTIVE_COMMENTS
+
+# zoxide: 자주 가는 디렉터리를 학습해서 `z <일부이름>` 으로 점프
+command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
+
+# ─── fzf: ctrl+r 히스토리, ctrl+t 파일 검색 ────────────────────────────
+command -v fzf >/dev/null && source <(fzf --zsh)
+
+# ─── 히스토리 기반 인라인 제안 / 문법 하이라이트 ───────────────────────
+# (brew install zsh-autosuggestions zsh-syntax-highlighting)
+_zsh_plugin() { [ -r "$1" ] && source "$1" }
+_zsh_plugin "$(brew --prefix 2>/dev/null)/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+_zsh_plugin "$(brew --prefix 2>/dev/null)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+unfunction _zsh_plugin
+
+# ─── 모던 CLI 대체 ─────────────────────────────────────────────────────
+command -v eza >/dev/null && {
+  alias ls='eza --group-directories-first --icons'
+  alias ll='eza -lh --group-directories-first --icons --git'
+  alias la='eza -lha --group-directories-first --icons --git'
+  alias tree='eza --tree --level=2 --icons'
+}
+command -v bat >/dev/null && alias cat='bat --paging=never'
+
+# ─── Warp의 "copy command / copy output" 대응 ──────────────────────────
+# ghostty에는 직전 명령/출력만 복사하는 액션이 없어서 쉘 쪽에서 보완한다.
+# cl  : 직전에 실행한 "명령어"를 클립보드로 (copy command)
+cl() {
+  # SHARE_HISTORY 환경에서는 fc 의 범위 인자가 기대대로 안 먹는 경우가
+  # 있어서, 목록을 받아 마지막 줄만 tail 로 확실히 집는다.
+  fc -ln | tail -n 1 | sed 's/^[[:space:]]*//' | tr -d '\n' | pbcopy
+  printf 'copied: %s\n' "$(pbpaste)"
+}
+# co <명령> : 명령을 실행하면서 출력도 같이 클립보드로 (copy output)
+co() { "$@" | tee >(pbcopy) }

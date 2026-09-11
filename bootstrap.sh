@@ -22,5 +22,9 @@ ln -s ~/Projects/dotfiles/apps/vscode ~/Library/Application\ Support/Code/User
 mkdir -p ~/.config
 ln -s ~/Projects/dotfiles/apps/karabiner ~/.config/karabiner
 
+mkdir -p ~/.config/ghostty
+ln -s ~/Projects/dotfiles/apps/ghostty/config ~/.config/ghostty/config
+ln -s ~/Projects/dotfiles/apps/starship/starship.toml ~/.config/starship.toml
+
 # Done
 echo "Done. Note that some of these changes require a logout/restart to take effect."
