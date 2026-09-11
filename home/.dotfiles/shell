@@ -46,13 +46,32 @@ command -v eza >/dev/null && {
 command -v bat >/dev/null && alias cat='bat --paging=never'
 
 # ─── Warp의 "copy command / copy output" 대응 ──────────────────────────
-# ghostty에는 직전 명령/출력만 복사하는 액션이 없어서 쉘 쪽에서 보완한다.
-# cl  : 직전에 실행한 "명령어"를 클립보드로 (copy command)
+# Ghostty에는 키보드로 선택을 "시작"하는 액션이 없다(adjust_selection은
+# 이미 있는 선택을 늘릴 뿐). 그래서 마우스 없이 쓰려면 셸 쪽에서 푼다.
+#
+# cl : 직전에 실행한 "명령어"를 클립보드로 (copy command)
 cl() {
   # SHARE_HISTORY 환경에서는 fc 의 범위 인자가 기대대로 안 먹는 경우가
   # 있어서, 목록을 받아 마지막 줄만 tail 로 확실히 집는다.
   fc -ln | tail -n 1 | sed 's/^[[:space:]]*//' | tr -d '\n' | pbcopy
   printf 'copied: %s\n' "$(pbpaste)"
 }
-# co <명령> : 명령을 실행하면서 출력도 같이 클립보드로 (copy output)
-co() { "$@" | tee >(pbcopy) }
+
+# co <명령> : 명령을 실행하면서 출력도 함께 클립보드로 (copy output)
+# tee /dev/tty 로 화면 출력은 그대로 두고 복사본만 클립보드로 보낸다.
+# 주의: 파이프를 타므로 출력이 TTY가 아니게 되어 색이 빠지는 도구가 있다
+#       (git/ls 등은 --color=always 를 붙이면 유지됨).
+co() { "$@" | tee /dev/tty | pbcopy }
+
+# cf : 직전 출력을 fzf 로 띄워 "필요한 줄만" 골라서 복사.
+#      Tab 으로 여러 줄 선택, Enter 로 확정. 전부 키보드만으로 된다.
+#      (co 로 실행한 명령의 출력이 대상)
+cf() {
+  local sel
+  sel=$(pbpaste | fzf --multi --height=80% --reverse \
+    --header='Tab: 선택/해제, Enter: 복사, Esc: 취소')
+  # Esc 로 취소하면 빈 값이 오는데, 그대로 넣으면 클립보드가 지워진다.
+  [ -z "$sel" ] && { echo 'cancelled'; return 1 }
+  printf '%s' "$sel" | pbcopy
+  printf 'copied %d line(s)\n' "$(printf '%s\n' "$sel" | wc -l | tr -d ' ')"
+}

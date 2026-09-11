@@ -5,12 +5,15 @@
 # 영문: JetBrains Mono (Nerd Font — starship 아이콘/글리프 포함)
 # 한글: D2Coding (영문 1칸 = 한글 2칸 정렬이 맞는 고정폭 한글 폰트)
 font-family = "JetBrainsMono Nerd Font Mono"
+font-family = "D2Coding"
 font-size = 14
 
-# 한글/CJK 영역만 D2Coding으로 대체.
-# JetBrains Mono에는 한글 글리프가 없어서 지정하지 않으면
-# 시스템 폰트(Apple SD Gothic Neo, 비고정폭)로 떨어지면서 정렬이 깨진다.
-font-codepoint-map = U+1100-U+11FF,U+3130-U+318F,U+A960-U+A97F,U+AC00-U+D7A3,U+D7B0-U+D7FF=D2Coding
+# 한글/CJK 영역 대체:
+# - D2Coding: 완성형 한글(U+AC00-U+D7A3) 및 호환 자모(U+3130-U+318F) 고정폭 정렬
+# - Apple SD Gothic Neo: macOS 파일시스템(APFS)의 NFD 자모 영역(U+1100-U+11FF) 처리
+#   (D2Coding에는 U+1100 대역 글리프가 없어 지정하지 않으면 시스템이 PC명조체로 폴백함)
+font-codepoint-map = U+3130-U+318F,U+A960-U+A97F,U+AC00-U+D7A3,U+D7B0-U+D7FF=D2Coding
+font-codepoint-map = U+1100-U+11FF=Apple SD Gothic Neo
 font-codepoint-map = U+3000-U+303F,U+FF00-U+FFEF,U+2500-U+257F=D2Coding
 
 # ─── Theme ─────────────────────────────────────────────────────────────
@@ -43,25 +46,34 @@ shell-integration-features = cursor,sudo,title
 copy-on-select = clipboard
 
 # ─── Keybindings ───────────────────────────────────────────────────────
-# Warp의 copy command / copy output 대응
+# Warp의 copy command / copy output 대응 (마우스 없이)
 #
-# 주의: Ghostty에는 "직전 명령의 출력만 복사"하는 액션이 없다.
-# (copy_last_command_output 요청은 upstream에서 not-planned로 종결됐고,
-#  현재 프롬프트 줄만 선택하는 select_prompt 액션도 존재하지 않는다.)
-# 그래서 아래 3가지를 조합해서 쓴다.
+# 주의: Ghostty에는 키보드로 "선택을 시작"하는 액션이 없다.
+# adjust_selection은 이미 존재하는 선택을 늘릴 뿐이고, select_prompt나
+# copy_last_command_output 같은 액션은 없다(upstream not-planned).
+# 그래서 키보드만 쓰려면 아래 2가지 경로를 쓴다.
 #
-# 1) 명령 출력 1개만 복사  →  Cmd + 트리플클릭
-#    shell integration이 명령 경계(OSC 133)를 알기 때문에, 출력 블록
-#    전체가 한 번에 선택된다. copy-on-select=clipboard 라서 선택 즉시 복사됨.
-#    => Warp의 "copy output"에 가장 가까운 동작. 키보드만으로는 불가.
-#
-# 2) 명령어 자체만 복사   →  쉘 alias `cl` (~/.dotfiles/shell 참고)
-#
-# 3) 화면/스크롤백 통째로 클립보드에 복사
+# [경로 1] 터미널: 스크롤백을 통째로 넘겨서 키보드로 다루기
+# 화면/스크롤백을 그대로 클립보드에 복사
 keybind = cmd+shift+s=write_screen_file:copy
 keybind = cmd+shift+a=write_scrollback_file:copy
-# 에디터로 열어서 보기 (출력이 길 때)
+# 스크롤백을 에디터로 열기 -> vim 안에서 키보드로 탐색/선택/yank
 keybind = cmd+shift+e=write_scrollback_file:open
+#
+# [경로 2] 셸 함수 (~/.dotfiles/shell) — 이쪽이 실제로 더 편하다
+#   cl        직전 "명령어"만 복사        (copy command)
+#   co <명령> 실행하면서 "출력"도 복사     (copy output)
+#   cf        복사된 출력에서 필요한 줄만 fzf로 골라 재복사
+#
+# [경로 3] 키바인드로 셸에 문자를 "타이핑"시키기 — 이게 제일 실용적이다.
+# Ghostty 키바인드는 셸 명령을 직접 실행할 수 없지만 text: 로 입력은 가능.
+# 명령을 다 친 뒤 Enter 대신 Cmd+Shift+P 를 누르면
+# " | tee /dev/tty | pbcopy" 가 붙어서 실행된다.
+# => 화면에도 보이고 클립보드에도 들어간다. 캡처 장치가 전혀 필요 없다.
+keybind = cmd+shift+p=text:" | tee /dev/tty | pbcopy\n"
+
+# 검색: 키보드로 스크롤백 탐색 (Esc로 종료)
+keybind = cmd+f=start_search
 
 # 이전/다음 명령 프롬프트로 점프 (명령 경계 이동)
 keybind = cmd+up=jump_to_prompt:-1
