@@ -20,7 +20,6 @@ for file in ~/.dotfiles/*; do
 done;
 unset file;
 
-
 export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
 
 export NVM_DIR="$HOME/.nvm"

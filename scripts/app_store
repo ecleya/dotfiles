@@ -10,9 +10,6 @@ open -a "App Store"
 echo 'WARNING: You should login App Store before install Mac Apps.'
 echo 'Press any key to continue...'; read -n -s
 
-# install AdBlock for Safari
-mas install 1402042596 > /dev/null &
-
 # install Bear
 mas install 1091189122 > /dev/null &
 
@@ -37,11 +34,5 @@ mas install 803453959 > /dev/null &
 # install Telegram
 mas install 747648890 > /dev/null &
 
-# install Things 3
-mas install 904280696 > /dev/null &
-
 # install TripMode
 mas install 1513400665 > /dev/null &
-
-# install UserScripts
-mas install 1463298887 > /dev/null &

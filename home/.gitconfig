@@ -8,3 +8,5 @@
 [user]
         name = ecleya
         email = ecleya@gmail.com
+[alias]
+	rtag = "!f() { git fetch -p && git tag \"$1\" origin/main && git push origin \"$1\"; }; f"
