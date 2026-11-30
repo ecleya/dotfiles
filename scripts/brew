@@ -4,16 +4,87 @@ osascript -e 'display notification "Install libraries"'
 
 brew install age
 brew install atomicparsley
+brew install bat
 brew install deno
 brew install direnv
+brew install eza
+brew install fd
 brew install ffmpeg
+brew install ffmpegthumbnailer
+brew install fzf
 brew install gh
+brew install imagemagick
+brew install keyclu
 brew install mas
 brew install mediainfo
 brew install mkvtoolnix
 brew install openjdk
 brew install peco
+brew install poppler
 brew install pyenv
 brew install rclone
+brew install sevenzip
+brew install shortcat
 brew install sops
+brew install starship
 brew install uv
+brew install yazi
+brew install zoxide
+brew install zsh-autosuggestions
+brew install zsh-syntax-highlighting
+
+# ─── Yazi Standalone App (~/Applications/Yazi.app) ───────────────────────────
+# Ghostty 엔진을 기반으로 Yazi 고유 아이콘과 이름을 가진 완벽한 네이티브 독립 앱을 구성합니다.
+setup_yazi_app() {
+	local app_dir="$HOME/Applications/Yazi.app"
+	local ghostty="/Applications/Ghostty.app"
+	local icon="$HOME/Projects/dotfiles/apps/yazi/AppIcon.icns"
+	local xdg_dir="$HOME/.config/yazi/ghostty_xdg"
+
+	[ -d "$ghostty" ] || return 0
+	mkdir -p "$HOME/Applications"
+	rm -rf "$app_dir"
+	mkdir -p "$app_dir/Contents"/{MacOS,Resources}
+
+	# 1. Ghostty 바이너리 복사 및 프레임워크 링크
+	cp -p "$ghostty/Contents/MacOS/ghostty" "$app_dir/Contents/MacOS/yazi"
+	[ -d "$ghostty/Contents/Frameworks" ] && ln -sf "$ghostty/Contents/Frameworks" "$app_dir/Contents/Frameworks"
+	for res in "$ghostty/Contents/Resources"/*; do
+		local base=$(basename "$res")
+		[[ "$base" != "AppIcon.icns" && "$base" != "Ghostty.icns" && "$base" != "config" ]] && ln -sf "$res" "$app_dir/Contents/Resources/"
+	done
+
+	# 2. Yazi 고유 아이콘 복사 (Dock 및 App Switcher용)
+	cp "$icon" "$app_dir/Contents/Resources/AppIcon.icns"
+	cp "$icon" "$app_dir/Contents/Resources/Ghostty.icns"
+	cp "$icon" "$app_dir/Contents/Resources/Yazi.icns"
+
+	# 3. Yazi 독립 앱 전용 Ghostty XDG 설정 준비
+	mkdir -p "$xdg_dir/ghostty"
+	ln -sf "$HOME/Projects/dotfiles/apps/yazi/ghostty.conf" "$xdg_dir/ghostty/config"
+	ln -sf "$HOME/Projects/dotfiles/apps/yazi" "$xdg_dir/yazi"
+
+	# 4. Info.plist 메타데이터 및 LSEnvironment 주입
+	cp "$ghostty/Contents/Info.plist" "$app_dir/Contents/Info.plist"
+	plutil -replace CFBundleIdentifier -string "com.ecleya.yazi" "$app_dir/Contents/Info.plist"
+	plutil -replace CFBundleName -string "Yazi" "$app_dir/Contents/Info.plist"
+	plutil -replace CFBundleDisplayName -string "Yazi" "$app_dir/Contents/Info.plist"
+	plutil -replace CFBundleExecutable -string "yazi" "$app_dir/Contents/Info.plist"
+	plutil -replace CFBundleIconFile -string "AppIcon" "$app_dir/Contents/Info.plist"
+	plutil -replace CFBundleIconName -string "AppIcon" "$app_dir/Contents/Info.plist"
+	plutil -insert LSEnvironment.XDG_CONFIG_HOME -string "$xdg_dir" "$app_dir/Contents/Info.plist"
+	plutil -insert LSEnvironment.LANG -string "ko_KR.UTF-8" "$app_dir/Contents/Info.plist"
+	plutil -insert LSEnvironment.LC_ALL -string "ko_KR.UTF-8" "$app_dir/Contents/Info.plist"
+	plutil -insert NSDesktopFolderUsageDescription -string "Yazi requires access to the Desktop folder to manage files." "$app_dir/Contents/Info.plist"
+	plutil -insert NSDocumentsFolderUsageDescription -string "Yazi requires access to the Documents folder to manage files." "$app_dir/Contents/Info.plist"
+	plutil -insert NSDownloadsFolderUsageDescription -string "Yazi requires access to the Downloads folder to manage files." "$app_dir/Contents/Info.plist"
+	plutil -insert NSRemovableVolumesUsageDescription -string "Yazi requires access to external volumes to manage files." "$app_dir/Contents/Info.plist"
+	plutil -insert NSNetworkVolumesUsageDescription -string "Yazi requires access to network volumes to manage files." "$app_dir/Contents/Info.plist"
+
+
+	# 5. 코드 서명 및 LaunchServices 등록
+	codesign --force --deep --sign - "$app_dir" >/dev/null 2>&1
+	/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app_dir" >/dev/null 2>&1 || true
+}
+setup_yazi_app
+

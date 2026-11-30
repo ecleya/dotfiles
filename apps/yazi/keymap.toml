@@ -1,0 +1,186 @@
+# Yazi 키바인딩 설정
+# 문서: https://yazi-rs.github.io/docs/configuration/keymap
+
+# ─── 매니저 키바인딩 (prepend: 기존 기본 키 위에 우선 적용) ────────────────
+[[mgr.prepend_keymap]]
+on   = [ "l" ]
+run  = "plugin smart-enter"
+desc = "디렉터리면 진입, 파일이면 기본 앱/에디터로 실행"
+
+[[mgr.prepend_keymap]]
+on   = [ "<Enter>" ]
+run  = "plugin smart-enter"
+desc = "디렉터리면 진입, 파일이면 기본 앱/에디터로 실행"
+
+# 미리보기 패널 전체화면 토글 (T 누르면 화면 100% 꽉 채우기 / 다시 누르면 복원)
+[[mgr.prepend_keymap]]
+on   = [ "T" ]
+run  = "plugin toggle-pane -- max-preview"
+desc = "미리보기 패널 전체화면 토글 / 복원"
+
+# macOS 네이티브 Quick Look (Finder 스타일 팝업 훑어보기: 영상 재생/Seek, 텍스트 복사, 핀치 줌)
+[[mgr.prepend_keymap]]
+on   = [ "<C-Space>" ]
+for  = "macos"
+run  = "plugin quicklook"
+desc = "Quick Look 네이티브 프리뷰"
+
+[[mgr.prepend_keymap]]
+on   = [ "<C-@>" ]
+for  = "macos"
+run  = "plugin quicklook"
+desc = "Quick Look 네이티브 프리뷰 (터미널 Ctrl+Space 호환)"
+
+[[mgr.prepend_keymap]]
+on   = [ "<A-Space>" ]
+for  = "macos"
+run  = "plugin quicklook"
+desc = "Quick Look 네이티브 프리뷰 (Option+Space)"
+
+# ─── 스마트 붙여넣기 (iCloud 선다운로드 0B 방지 + NAS rclone 순차 전송) ─────────
+[[mgr.prepend_keymap]]
+on   = [ "p" ]
+run  = "plugin smart-paste"
+desc = "스마트 붙여넣기 (iCloud/NAS 안전 전송)"
+
+[[mgr.prepend_keymap]]
+on   = [ "P" ]
+run  = "plugin smart-paste -- force"
+desc = "스마트 덮어쓰기 붙여넣기 (iCloud/NAS 안전 전송)"
+
+# ─── 우측 프리뷰 패널 이미지 줌 인 / 줌 아웃 / 상하좌우 스크롤 ─────────────────
+[[mgr.prepend_keymap]]
+on   = [ "=" ]
+run  = "plugin zoom-preview -- in"
+desc = "프리뷰 이미지 확대 (Zoom In)"
+
+[[mgr.prepend_keymap]]
+on   = [ "+" ]
+run  = "plugin zoom-preview -- in"
+desc = "프리뷰 이미지 확대 (Zoom In)"
+
+[[mgr.prepend_keymap]]
+on   = [ "-" ]
+run  = "plugin zoom-preview -- out"
+desc = "프리뷰 이미지 축소 (Zoom Out)"
+
+[[mgr.prepend_keymap]]
+on   = [ "0" ]
+run  = "plugin zoom-preview -- reset"
+desc = "프리뷰 이미지 원본 크기 복귀 (1x)"
+
+[[mgr.prepend_keymap]]
+on   = [ "I" ]
+run  = "plugin zoom-preview -- up"
+desc = "확대 이미지 위 스크롤 / 프리뷰 위 스크롤 (IJKL 역T자)"
+
+[[mgr.prepend_keymap]]
+on   = [ "J" ]
+run  = "plugin zoom-preview -- left"
+desc = "확대 이미지 좌측 스크롤 (IJKL 역T자)"
+
+[[mgr.prepend_keymap]]
+on   = [ "K" ]
+run  = "plugin zoom-preview -- down"
+desc = "확대 이미지 아래 스크롤 / 프리뷰 아래 스크롤 (IJKL 역T자)"
+
+[[mgr.prepend_keymap]]
+on   = [ "L" ]
+run  = "plugin zoom-preview -- right"
+desc = "확대 이미지 우측 스크롤 (IJKL 역T자)"
+
+
+# 라인모드 전환 (크기+수정일 함께 보기)
+[[mgr.prepend_keymap]]
+on   = [ "m", "a" ]
+run  = "linemode size_and_mtime"
+desc = "크기 + 수정날짜 함께 보기 (기본)"
+
+# 파일 권한 변경 (chmod)
+[[mgr.prepend_keymap]]
+on   = [ "c", "m" ]
+run  = "plugin chmod"
+desc = "선택된 파일/폴더 권한 변경 (chmod)"
+
+# ─── 현재 폴더에서 터미널 열기 ──────────────────────────────────────────────
+# 1) 현재 화면에서 zsh 쉘로 진입 (작업 후 exit 치면 다시 Yazi로 복귀)
+[[mgr.prepend_keymap]]
+on   = "!"
+for  = "unix"
+run  = 'shell "$SHELL" --block'
+desc = "현재 폴더에서 서브쉘 실행 (exit 시 Yazi 복귀)"
+
+# 2) 별도의 새 Ghostty 터미널 창을 현재 폴더 위치로 열기
+[[mgr.prepend_keymap]]
+on   = "<C-t>"
+for  = "macos"
+run  = "shell 'open -na /Applications/Ghostty.app --args --working-directory=\"$PWD\"' --orphan"
+desc = "현재 폴더에서 새 Ghostty 창 열기"
+
+# 3) Standalone 모드에서 Ctrl+Z(일시중단) 시 프로세스가 얼어붙는 현상 방지
+[[mgr.prepend_keymap]]
+on   = "<C-z>"
+for  = "unix"
+run  = "noop"
+desc = "Disable suspend to prevent freezing"
+
+# 4) 한 줄 zsh 쉘 명령어 실행 (zsh alias, 함수, 환경변수 100% 지원)
+[[mgr.prepend_keymap]]
+on   = ":"
+for  = "unix"
+run  = "plugin zsh-shell -- block"
+desc = "한 줄 zsh 명령어 실행 (결과 확인 후 복귀)"
+
+[[mgr.prepend_keymap]]
+on   = ";"
+for  = "unix"
+run  = "plugin zsh-shell -- bg"
+desc = "한 줄 zsh 명령어 백그라운드 실행"
+
+# 4) macOS Finder 네이티브 휴지통 이동 (iCloud Drive 및 로컬 파일 100% 호환, 되돌려놓기 지원)
+[[mgr.prepend_keymap]]
+on   = "d"
+run  = "plugin macos-trash"
+desc = "선택된 파일을 휴지통으로 이동 (Finder 연동)"
+
+# 5) 휴지통 이동 단축키
+# gt: 주력인 iCloud Drive 휴지통으로 Yazi 내부 화면에서 즉시 이동
+[[mgr.prepend_keymap]]
+on   = [ "g", "t" ]
+run  = 'cd "~/Library/Mobile Documents/.Trash"'
+desc = "iCloud Drive 휴지통으로 이동"
+
+# gT: macOS Finder 공식 휴지통 창 열기 (로컬+iCloud 통합 뷰, 되돌려놓기 지원)
+[[mgr.prepend_keymap]]
+on   = [ "g", "T" ]
+run  = "shell 'osascript -e \"tell application \\\"Finder\\\" to activate\" -e \"tell application \\\"Finder\\\" to open trash\"' --orphan"
+desc = "Finder 휴지통 열기"
+
+# 6) SMB 서버 연결 및 이동
+# gs: Synology NAS(Data) 바로 이동 (미마운트 시 자동 마운트 후 이동)
+[[mgr.prepend_keymap]]
+on   = [ "g", "s" ]
+for  = "macos"
+run  = "plugin smb-mount -- jump"
+desc = "Synology NAS(Data) 바로 이동/마운트"
+
+# gk / <C-k>: 대화형 SMB 서버 연결 (이전 주소 자동완성)
+[[mgr.prepend_keymap]]
+on   = [ "g", "k" ]
+for  = "macos"
+run  = "plugin smb-mount"
+desc = "SMB 서버 연결 (주소 입력)"
+
+[[mgr.prepend_keymap]]
+on   = "<C-k>"
+for  = "macos"
+run  = "plugin smb-mount"
+desc = "SMB 서버 연결 (Finder Cmd+K 호환)"
+
+# ge: 현재 마운트된 /Volumes 볼륨 언마운트 (Eject)
+[[mgr.prepend_keymap]]
+on   = [ "g", "e" ]
+for  = "macos"
+run  = "plugin smb-mount -- eject"
+desc = "현재 볼륨 언마운트 (Eject)"
+

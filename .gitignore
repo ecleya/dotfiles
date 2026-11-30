@@ -1,5 +1,17 @@
 apps/karabiner/assets
+apps/karabiner/automatic_backups
 
 apps/vscode/History
 apps/vscode/globalStorage
 apps/vscode/workspaceStorage
+
+apps/yazi/plugins/*
+!apps/yazi/plugins/folder-size.yazi
+apps/yazi/plugins/folder-size.yazi/icloud-calc
+!apps/yazi/plugins/smart-paste.yazi
+!apps/yazi/plugins/quicklook.yazi
+apps/yazi/plugins/quicklook.yazi/yazi-ql
+!apps/yazi/plugins/zoom-preview.yazi
+apps/yazi/plugins/zoom-preview.yazi/image-crop
+apps/yazi/flavors
+apps/yazi/ghostty_xdg

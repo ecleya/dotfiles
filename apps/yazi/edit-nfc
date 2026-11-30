@@ -1,0 +1,9 @@
+#!/bin/sh
+# macOS NFD(조합형) 한글을 NFC(완성형)로 정규화한 뒤 에디터를 실행합니다.
+# 터미널 에디터(vi/vim)에서 NFD 자모로 인해 커서 위치가 밀리거나 글자가 복제되는 버그를 방지합니다.
+for f in "$@"; do
+    if [ -f "$f" ]; then
+        iconv -f UTF-8-MAC -t UTF-8 "$f" > "$f.nfc" 2>/dev/null && mv "$f.nfc" "$f"
+    fi
+done
+exec ${EDITOR:-vi} "$@"

@@ -37,6 +37,11 @@ mouse-hide-while-typing = true
 # 스크롤백 (기본 10MB → 넉넉하게)
 scrollback-limit = 100000000
 
+# ─── Terminal / 호환성 ──────────────────────────────────────────────────
+# 기본값인 xterm-ghostty는 외부 SSH 서버나 레거시 터미널 도구에서 terminfo를 찾지 못해
+# 백스페이스 커서 이상 및 문자 겹침 버그가 발생합니다.
+term = xterm-256color
+
 # ─── Shell integration ─────────────────────────────────────────────────
 # 프롬프트 경계를 ghostty가 인식해야 "명령 단위 점프/선택"이 동작한다.
 shell-integration = zsh

@@ -27,5 +27,10 @@ mkdir -p ~/.config/ghostty
 ln -s ~/Projects/dotfiles/apps/ghostty/config ~/.config/ghostty/config
 ln -s ~/Projects/dotfiles/apps/starship/starship.toml ~/.config/starship.toml
 
+
+mkdir -p ~/.config
+ln -s ~/Projects/dotfiles/apps/yazi ~/.config/yazi
+command -v ya >/dev/null && ya pkg install
+
 # Done
 echo "Done. Note that some of these changes require a logout/restart to take effect."

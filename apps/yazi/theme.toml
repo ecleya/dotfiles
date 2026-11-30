@@ -1,0 +1,7 @@
+# Yazi 테마 설정
+# Ghostty 설정과 동일하게 Catppuccin Mocha(다크) / Latte(라이트) 적용
+# 문서: https://yazi-rs.github.io/docs/configuration/theme
+
+[flavor]
+dark  = "catppuccin-mocha"
+light = "catppuccin-latte"
