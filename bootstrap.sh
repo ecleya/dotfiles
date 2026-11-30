@@ -12,6 +12,7 @@ git clone https://github.com/ecleya/dotfiles.git ~/Projects/dotfiles
 ln -s ~/Projects/dotfiles/home/.dotfiles/ ~/.dotfiles
 ln -s ~/Projects/dotfiles/home/.gitconfig ~/.gitconfig
 ln -s ~/Projects/dotfiles/home/.gitignore ~/.gitignore
+ln -s ~/Projects/dotfiles/home/.hammerspoon ~/.hammerspoon
 ln -s ~/Projects/dotfiles/home/.zshrc ~/.zshrc
 
 cp -R ~/Projects/dotfiles/home/Library/ ~/Library/

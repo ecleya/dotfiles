@@ -12,6 +12,7 @@ brew install --cask codex
 brew install --cask github
 brew install --cask google-chrome
 brew install --cask jordanbaird-ice
+brew install --cask hammerspoon
 brew install --cask karabiner-elements
 brew install --cask monitorcontrol
 brew install --cask notion
